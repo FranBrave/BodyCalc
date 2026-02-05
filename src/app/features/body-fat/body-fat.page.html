@@ -1,0 +1,226 @@
+<main class="layout">
+  <section class="hero">
+    <h1>{{ i18n.t('hero.title') }}</h1>
+    <p class="lede">{{ i18n.t('hero.lede') }}</p>
+  </section>
+
+  <section class="panel">
+    <form class="form" (submit)="onSubmit($event)" novalidate>
+      <div class="grid">
+        <label class="field">
+          <span>{{ i18n.t('form.age') }}</span>
+          <input type="number" inputmode="numeric" [formField]="form.age" placeholder="30" />
+          @if (form.age().touched() && form.age().invalid()) {
+            <small class="error">{{ i18n.t(form.age().errors()[0].message) }}</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>{{ i18n.t('form.sex') }}</span>
+          <div class="segmented">
+            <label class="chip">
+              <input type="radio" [formField]="form.sex" value="male" />
+              <span>{{ i18n.t('form.male') }}</span>
+            </label>
+            <label class="chip">
+              <input type="radio" [formField]="form.sex" value="female" />
+              <span>{{ i18n.t('form.female') }}</span>
+            </label>
+          </div>
+          @if (form.sex().touched() && form.sex().invalid()) {
+            <small class="error">{{ i18n.t(form.sex().errors()[0].message) }}</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>{{ i18n.t('form.activity') }}</span>
+          <input
+            type="range"
+            min="0"
+            max="4"
+            step="1"
+            [value]="form.activity().value() === 'veryActive' ? 4 : form.activity().value() === 'active' ? 3 : form.activity().value() === 'moderate' ? 2 : form.activity().value() === 'light' ? 1 : 0"
+            (input)="setActivityFromSlider($event)"
+            class="activity-slider"
+            list="activity-steps"
+          />
+          <datalist id="activity-steps">
+            <option value="0"></option>
+            <option value="1"></option>
+            <option value="2"></option>
+            <option value="3"></option>
+            <option value="4"></option>
+          </datalist>
+          <div class="activity-current">
+            {{ activityLabel() }}
+          </div>
+          @if (form.activity().touched() && form.activity().invalid()) {
+            <small class="error">{{ i18n.t(form.activity().errors()[0].message) }}</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>{{ i18n.t('form.weight') }} ({{ weightUnitLabel() }})</span>
+          <input type="number" inputmode="decimal" step="0.1" [formField]="form.weightKg" [placeholder]="weightPlaceholder()" />
+          @if (form.weightKg().touched() && form.weightKg().invalid()) {
+            <small class="error">{{ i18n.t(form.weightKg().errors()[0].message) }}</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>{{ i18n.t('form.height') }} ({{ lengthUnitLabel() }})</span>
+          <input type="number" inputmode="decimal" step="0.1" [formField]="form.heightCm" [placeholder]="heightPlaceholder()" />
+          @if (form.heightCm().touched() && form.heightCm().invalid()) {
+            <small class="error">{{ i18n.t(form.heightCm().errors()[0].message) }}</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>{{ i18n.t('form.waist') }} ({{ lengthUnitLabel() }})</span>
+          <input type="number" inputmode="decimal" step="0.1" [formField]="form.waistCm" [placeholder]="waistPlaceholder()" />
+          @if (form.waistCm().touched() && form.waistCm().invalid()) {
+            <small class="error">{{ i18n.t(form.waistCm().errors()[0].message) }}</small>
+          }
+        </label>
+
+        <label class="field">
+          <span>{{ i18n.t('form.neck') }} ({{ lengthUnitLabel() }})</span>
+          <input type="number" inputmode="decimal" step="0.1" [formField]="form.neckCm" [placeholder]="neckPlaceholder()" />
+          @if (form.neckCm().touched() && form.neckCm().invalid()) {
+            <small class="error">{{ i18n.t(form.neckCm().errors()[0].message) }}</small>
+          }
+        </label>
+
+        @if (!form.hipCm().hidden()) {
+          <label class="field">
+            <span>{{ i18n.t('form.hip') }} ({{ lengthUnitLabel() }})</span>
+            <input type="number" inputmode="decimal" step="0.1" [formField]="form.hipCm" [placeholder]="hipPlaceholder()" />
+            @if (form.hipCm().touched() && form.hipCm().invalid()) {
+              <small class="error">{{ i18n.t(form.hipCm().errors()[0].message) }}</small>
+            }
+          </label>
+        }
+      </div>
+
+      <div class="actions">
+        <button type="submit">{{ i18n.t('form.submit') }}</button>
+        <p class="hint">{{ i18n.t('form.hint') }}</p>
+      </div>
+    </form>
+
+    <div class="results">
+      @if (showResults()) {
+        <div class="result-card">
+          <p class="result-title">{{ i18n.t('result.title') }}</p>
+          <div class="result-metric">
+            <span class="value">{{ bodyFat() | number: '1.1-1' }}%</span>
+            <span class="label">{{ i18n.t('result.bodyfat') }}</span>
+          </div>
+          <div class="result-tag">
+            <span>{{ i18n.t('result.category') }}: {{ category() }}</span>
+            <button type="button" class="info-button" (click)="openCategoryInfo()" aria-label="Info">
+              <span class="info-icon" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="meta">
+            <div>
+              <p class="meta-label">{{ i18n.t('result.bmi') }}</p>
+              <p class="meta-value">{{ bmi() | number: '1.1-1' }}</p>
+            </div>
+            <div>
+              <p class="meta-label">{{ i18n.t('result.activity.note') }}</p>
+              <p class="meta-value">{{ activityNote() }}</p>
+            </div>
+          </div>
+
+          <div class="result-card calories">
+            <div class="calories-header">
+              <div>
+                <p class="result-title">{{ i18n.t('result.calories.title') }}</p>
+                <p class="calories-subtitle">{{ i18n.t('result.calories.subtitle') }}</p>
+              </div>
+              <p class="calories-goal">{{ i18n.t('result.calories.goal') }}: {{ goalCalories() ?? '—' }} kcal</p>
+            </div>
+
+            <div class="calories-grid">
+              <button
+                type="button"
+                class="calorie-tile"
+                [class.is-active]="calorieGoal() === 'loss'"
+                (click)="setCalorieGoal('loss')"
+              >
+                <span>{{ i18n.t('result.calories.loss') }}</span>
+                <strong>{{ caloriesLoss() ?? '—' }} kcal</strong>
+              </button>
+              <button
+                type="button"
+                class="calorie-tile"
+                [class.is-active]="calorieGoal() === 'maintain'"
+                (click)="setCalorieGoal('maintain')"
+              >
+                <span>{{ i18n.t('result.calories.maintain') }}</span>
+                <strong>{{ maintenanceCalories() ?? '—' }} kcal</strong>
+              </button>
+              <button
+                type="button"
+                class="calorie-tile"
+                [class.is-active]="calorieGoal() === 'gain'"
+                (click)="setCalorieGoal('gain')"
+              >
+                <span>{{ i18n.t('result.calories.gain') }}</span>
+                <strong>{{ caloriesGain() ?? '—' }} kcal</strong>
+              </button>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <div class="result-card muted">
+          <p class="result-title">{{ i18n.t('result.empty.title') }}</p>
+          <p>{{ i18n.t('result.empty.body') }}</p>
+        </div>
+      }
+
+      <div class="result-card note">
+        <h3>{{ i18n.t('result.how.title') }}</h3>
+        <ul>
+          <li>{{ i18n.t('result.how.neck') }}</li>
+          <li>{{ i18n.t('result.how.waist') }}</li>
+          <li>{{ i18n.t('result.how.hip') }}</li>
+          <li>{{ i18n.t('result.how.basic') }}</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+@if (isCategoryOpen()) {
+  <div class="modal-backdrop" (click)="closeCategoryInfo()"></div>
+  <section class="modal" role="dialog" aria-modal="true">
+    <header class="modal-header">
+      <h3>{{ i18n.t('result.category.info') }}</h3>
+    </header>
+    <div class="modal-body">
+      <div class="legend-item">
+        <p class="legend-title">{{ i18n.t('result.category.athletic.label') }}</p>
+        <p class="legend-desc">{{ i18n.t('result.category.athletic.desc') }}</p>
+      </div>
+      <div class="legend-item">
+        <p class="legend-title">{{ i18n.t('result.category.fitness.label') }}</p>
+        <p class="legend-desc">{{ i18n.t('result.category.fitness.desc') }}</p>
+      </div>
+      <div class="legend-item">
+        <p class="legend-title">{{ i18n.t('result.category.average.label') }}</p>
+        <p class="legend-desc">{{ i18n.t('result.category.average.desc') }}</p>
+      </div>
+      <div class="legend-item">
+        <p class="legend-title">{{ i18n.t('result.category.high.label') }}</p>
+        <p class="legend-desc">{{ i18n.t('result.category.high.desc') }}</p>
+      </div>
+    </div>
+    <footer class="modal-footer">
+      <button type="button" class="close-button" (click)="closeCategoryInfo()">
+        {{ i18n.t('result.category.close') }}
+      </button>
+    </footer>
+  </section>
+}

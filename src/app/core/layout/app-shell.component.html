@@ -1,0 +1,74 @@
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">
+      <img src="/icon.png" alt="BodyCalc logo" class="brand-logo" />
+    </span>
+    <div>
+      <p class="brand-title">{{ i18n.t('app.title') }}</p>
+      <p class="brand-subtitle">{{ i18n.t('app.subtitle') }}</p>
+    </div>
+  </div>
+
+  <button type="button" class="settings-button" (click)="openSettings()">
+    <span class="settings-text">{{ i18n.t('controls.settings') }}</span>
+    <span class="settings-icon" aria-hidden="true">⚙</span>
+  </button>
+</header>
+
+@if (isSettingsOpen()) {
+  <div class="modal-backdrop" (click)="closeSettings()"></div>
+  <section class="modal" role="dialog" aria-modal="true">
+    <header class="modal-header">
+      <h2>{{ i18n.t('controls.settings') }}</h2>
+    </header>
+
+    <div class="modal-body">
+      <label class="control">
+        <span>{{ i18n.t('controls.language') }}</span>
+        <select (change)="onLanguageChange($event)" [value]="i18n.language()">
+          <option value="es">Español</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+
+      <label class="control">
+        <span>{{ i18n.t('controls.units') }}</span>
+        <select (change)="onUnitsChange($event)" [value]="measurement.system()">
+          <option value="metric">{{ i18n.t('controls.metric') }}</option>
+          <option value="imperial">{{ i18n.t('controls.imperial') }}</option>
+        </select>
+      </label>
+
+      <div class="control theme-control">
+        <span>{{ i18n.t('controls.theme') }}</span>
+        <button
+          type="button"
+          class="theme-toggle"
+          role="switch"
+          [attr.aria-checked]="theme.theme() === 'dark'"
+          (click)="theme.toggleTheme()"
+        >
+          <span class="toggle-icon" aria-hidden="true">☀︎</span>
+          <span class="toggle-track">
+            <span class="toggle-thumb" [class.is-dark]="theme.theme() === 'dark'"></span>
+          </span>
+          <span class="toggle-icon" aria-hidden="true">☾</span>
+        </button>
+      </div>
+    </div>
+
+    <footer class="modal-footer">
+      <button type="button" class="close-button" (click)="closeSettings()">
+        {{ i18n.t('controls.close') }}
+      </button>
+      <p>
+        Desarrollado por
+        <a href="https://www.linkedin.com/in/francisco-valiente-fulllstack-developer/" target="_blank" rel="noopener">
+          Fran Valiente
+        </a>
+      </p>
+    </footer>
+  </section>
+}
+
+<router-outlet />
